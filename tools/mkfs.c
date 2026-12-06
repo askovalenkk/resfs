@@ -61,17 +61,17 @@ struct gpt_header {
 	uint8_t signature[8]; /* "EFI PART" */
 	uint32_t revision; /* 0x00010000 */
 	uint32_t header_size; /* Header size in bytes (must be between 92 and logical block size) */
-	uint32_t header_crc32;
-	uint32_t reserved;
+	uint32_t header_crc32; /* GPT Header checksum (SECOND TO FILL! Must be zeroed) */
+	uint32_t reserved; /* Zeroed */
 	uint64_t my_lba; /* LBA1 */
 	uint64_t alternate_lba; /* LBA of the Secondary GPT Header */
 	uint64_t first_usable_lba;
 	uint64_t last_usable_lba;
-	struct uuid disk_guid;
-	uint64_t partition_entry_lba;
-	uint32_t partition_entry_count;
-	uint32_t size_of_partition_entry;
-	uint32_t partition_entry_array_crc32;
+	struct uuid disk_guid; /* Unique Disk Identifier */
+	uint64_t partition_entry_lba; /* First LBA of the Partition entry array */
+	uint32_t partition_entry_count; /* Quantity of partition entries */
+	uint32_t size_of_partition_entry; /* Quantity of LBAs in the Partition entry array */
+	uint32_t partition_entry_array_crc32; /* GPT Entry array checksum (FIRST TO FILL) */
 } __packed;
 
 _Static_assert(sizeof(struct gpt_header) == 92, "GPT Header size must be 92 bytes");
@@ -171,7 +171,6 @@ static uint64_t max(uint64_t a, uint64_t b)
 
 int help(void)
 {
-	printf("\n");
 	printf("Usage: mkfs.resfs [options] <device>\n\n");
 	printf("Options:\n");
 	printf("  -h            Show this help\n");
@@ -917,6 +916,8 @@ int alter_gpt()
 int main(int argc, char *argv[])
 {
 	crc32_init();
+	printf("mkfs.resfs v%u.%u.%u\n", RESFS_VERSION_MAJOR, RESFS_VERSION_MINOR, RESFS_VERSION_PATCH);
+	printf("(c) Kovalenko Andrei, 2026\n\n");
 	struct mkfs_args args = {0};
 	struct dev_params params = {0};
 	struct protective_mbr mbr = {0};
