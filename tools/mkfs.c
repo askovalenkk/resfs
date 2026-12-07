@@ -772,6 +772,7 @@ int build_eop(struct resfs_eop *eop, struct resfs_bh *bh)
 	memcpy(eop->fs_uuid, bh->fs_uuid, sizeof(bh->fs_uuid));
 	eop->label_len = bh->label_len;
 	memcpy(eop->fs_label, bh->fs_label, eop->label_len);
+	eop->feature_flags = bh->feature_flags;
 	eop->wia_start = bh->wia_start;
 	eop->wia_size = bh->wia_size;
 	eop->sr_start = bh->sr_start;
